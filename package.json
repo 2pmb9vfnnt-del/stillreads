@@ -11,6 +11,7 @@
   "scripts": {
     "types": "tsc",
     "test": "node --test \"judge/*.test.js\" \"report/*.test.js\"",
+    "command": "node --test tools/command.test.js",
     "pages": "node tools/pages.js"
   },
   "devDependencies": { "@types/node": "24.19.5", "typescript": "5.9.3" }

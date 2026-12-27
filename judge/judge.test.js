@@ -64,3 +64,8 @@ test("worst first, and lost words", () => {
   assert.deepEqual(worstFirst(all).map((v) => v.text), ["Always", "Words"]);
   assert.deepEqual(lost(all, ["Words"]), ["Always"]);
 });
+test("a text that nearly always moves is not judged by the one time it seemed still", () => {
+  const [v] = verdicts([s(1, false, "moving"), s(1, true), s(1, false, "moving"), s(1, false, "moving")]);
+  assert.deepEqual([v.verdict, v.why], ["unmeasured", "moving"]);
+  assert.equal(verdicts([s(1, false, "moving"), s(1, true), s(1, true)])[0].verdict, "hard");
+});

@@ -28,7 +28,9 @@ export function verdicts(stops) {
       if (why) whys.set(why, (whys.get(why) ?? 0) + 1);
       return !why;
     });
-    if (!judged.length) return { text, verdict: "unmeasured", why: [...whys].sort((a, b) => b[1] - a[1])[0][0], stops: [], hardAt: [], ratio: 0, need: 0 };
+    // Something always on the move can be in the same place twice by chance.
+    const drifting = (whys.get("moving") ?? 0) > judged.length;
+    if (!judged.length || drifting) return { text, verdict: "unmeasured", why: [...whys].sort((a, b) => b[1] - a[1])[0][0], stops: [], hardAt: [], ratio: 0, need: 0 };
     const hard = judged.filter(([, s]) => s.hard), of = hard.length ? hard : judged;
     const worst = of.reduce((a, b) => (b[1].ratio / b[1].need < a[1].ratio / a[1].need ? b : a))[1];
     return { text, verdict: hard.length ? "hard" : "fine", stops: judged.map(([i]) => i), hardAt: hard.map(([i]) => i), ratio: worst.ratio, need: worst.need };
