@@ -29,7 +29,7 @@ export function before() {
   /** @type {HTMLMediaElement[]} */
   let films = [];
   Object.defineProperty(w, "__stillreads", { value: {
-    raf, later, ids: new WeakMap(), lastId: 0, sheets: {},
+    raf, later, ids: new WeakMap(), lastId: 0, names: new Map(), sheets: {},
     /** @param {boolean} on */
     hold(on) {
       held = on;
@@ -74,7 +74,7 @@ export function words() {
   /** @type {Text[]} */
   const nodes = [];
   const walk = (/** @type {Node} */ n) => {
-    if (n.nodeType === 3) { if (/[\p{L}\p{N}]/u.test(/** @type {Text} */ (n).data)) nodes.push(/** @type {Text} */ (n)); return; }
+    if (n.nodeType === 3) { nodes.push(/** @type {Text} */ (n)); return; }
     if (n instanceof Element) {
       if (/^(script|style|noscript|template|title|desc|select|textarea|iframe)$/i.test(n.tagName)) return;
       if (n.shadowRoot) return n.shadowRoot.childNodes.forEach(walk);
@@ -118,14 +118,30 @@ export function words() {
     const d = tint.getImageData(0, 0, 1, 1).data;
     return [d[0], d[1], d[2], d[3] / 255];
   };
+  /** The text of a block. Words in boxes of their own often have only a gap between them, no space. @param {Element} b @param {Text[]} texts */
+  const name = (b, texts) => {
+    const raw = b.localName === "text" ? b.textContent ?? "" : texts.map((n) => n.data).join("\0");
+    if (!w.names.has(raw)) {
+      let all = "", end = 0;
+      for (const n of b.localName === "text" ? [] : texts) {
+        range.selectNodeContents(n);
+        const q = [...range.getClientRects()], size = parseFloat(getComputedStyle(/** @type {Element} */ (n.parentElement ?? b)).fontSize);
+        if (all && q.length && n.data.trim() && (q[0].left - end > size * 0.15 || q[0].left < end - size)) all += " ";
+        all += n.data;
+        if (q.length && n.data.trim()) end = q[q.length - 1].right;
+      }
+      w.names.set(raw, (all || raw).replace(/\s+/g, " ").trim());
+    }
+    return w.names.get(raw);
+  };
   for (const [b, texts] of blocks) {
     if (!w.ids.has(b)) w.ids.set(b, ++w.lastId);
-    const full = b.localName === "text" ? b.textContent ?? "" : texts.map((n) => n.data).join("");
-    // Words in boxes of their own often have no space between them in the code.
-    const text = (/\s/.test(full.trim()) ? full : texts.map((n) => n.data.trim()).join(texts.length > 1 && texts.every((n) => n.data.trim().length > 1) ? " " : "")).replace(/\s+/g, " ").trim();
+    const text = name(b, texts);
+    if (!/[\p{L}\p{N}]/u.test(text)) continue;
     /** @type {Record<Found["how"], Row[]>} */
     const kinds = { plain: [], filled: [], mixed: [] };
     for (const n of texts) {
+      if (!/[\p{L}\p{N}]/u.test(n.data)) continue;
       const e = /** @type {Element} */ (n.parentElement ?? /** @type {ShadowRoot} */ (n.getRootNode()).host), css = getComputedStyle(e);
       const drawn = e.closest("svg") !== null && e.closest("foreignObject") === null;
       const [r, g, bl, a] = rgb(drawn ? css.fill : css.webkitTextFillColor);

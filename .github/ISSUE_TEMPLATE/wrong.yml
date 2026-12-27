@@ -1,0 +1,15 @@
+name: It was wrong about my page
+description: It called something hard that is easy, or missed something. No code needed.
+labels: [wrong answer]
+body:
+  - type: textarea
+    id: said
+    attributes: { label: What did Stillreads say?, description: Copy the lines from the terminal., render: text }
+    validations: { required: true }
+  - type: textarea
+    id: see
+    attributes: { label: What do you see?, description: A cut-out picture helps most. Only pages you own or may show. }
+    validations: { required: true }
+  - type: input
+    id: page
+    attributes: { label: Address of the page, description: Only if it is public and you are happy to share it. }

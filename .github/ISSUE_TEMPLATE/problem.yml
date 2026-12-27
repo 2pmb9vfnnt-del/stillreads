@@ -1,0 +1,11 @@
+name: It did not run
+description: It stopped with an error, or took far too long.
+labels: [bug]
+body:
+  - type: textarea
+    id: happened
+    attributes: { label: What happened?, render: text }
+    validations: { required: true }
+  - type: input
+    id: on
+    attributes: { label: Your system, placeholder: Windows 11, Node 24, Chrome 150 }

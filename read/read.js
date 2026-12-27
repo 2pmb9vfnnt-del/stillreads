@@ -16,7 +16,7 @@ export const SIZES = {
 };
 const MOST_STOPS = 60;
 
-/** @typedef {{ stops?: number, wait?: number, onStop?: (done: number, all: number) => void }} Options */
+/** @typedef {{ stops?: number, wait?: number, quality?: number, onStop?: (done: number, all: number) => void }} Options */
 
 /**
  * Scrolls through one page at one size and judges every line of text at every stop.
@@ -26,7 +26,7 @@ const MOST_STOPS = 60;
  * @returns {Promise<Reading>}
  */
 export async function readPage(tab, url, size, options = {}) {
-  const { evaluate, run, far, count } = await open(tab, url, size, false, options), { onStop } = options;
+  const { evaluate, run, far, count } = await open(tab, url, size, false, options), { onStop, quality = 55 } = options;
   /** @type {Sight[][]} */
   const sights = [];
   /** @type {Stop[]} */
@@ -41,7 +41,7 @@ export async function readPage(tab, url, size, options = {}) {
     try {
       await run(inpage.paint, "plain");
       const found = await run(inpage.words);
-      const seen = await shoot(tab), picture = await tab.send("Page.captureScreenshot", { format: "jpeg", quality: 55 });
+      const seen = await shoot(tab), picture = await tab.send("Page.captureScreenshot", { format: "jpeg", quality });
       await run(inpage.paint, "none");
       const bare = await shoot(tab);
       await run(inpage.paint, "loud");
