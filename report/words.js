@@ -11,6 +11,9 @@ export const WHY = {
   mixed: "letters blended with what is behind them",
   "other-colour": "drawn in another colour than the page says, or partly covered",
   unsteady: "the picture behind would not hold still",
+  frame: "a page inside your page, not opened",
+  hint: "the hint in an empty field",
+  styled: "words added by the style sheet",
 };
 
 /** 2.96 is not 3: always round down, so a number never looks better than it is. @param {number} n */

@@ -50,7 +50,7 @@ The usual accessibility checkers are still worth running. They cover far more, b
 
 - **It does not prove a page is accessible.** It checks one thing.
 - Contrast is not all of readability. Thin or tiny letters can pass and still be hard work.
-- **Some words it does not see at all, and does not say so:** those drawn inside a canvas or picture, in a frame, in form fields, or added by a style sheet. Look at these yourself.
+- **Some words it does not see at all, and does not say so:** those drawn inside a canvas or picture. Frames, hints in empty fields and words added by a style sheet are listed under **Not measured**.
 - It only scrolls. Whatever opens on a click is not checked, and a cookie notice stays where it is.
 - A scene that moves by itself differs from run to run, so small numbers of stops can too.
 - It stops about twice a screen, so something shorter than that can be missed. `--stops 120` looks closer.

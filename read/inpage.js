@@ -1,7 +1,7 @@
 // Everything here runs inside the page being checked. It is sent there as text, so each function stands alone.
 
 /** @typedef {{ x: number, y: number, right: number, bottom: number, size: number, bold: boolean, colour: [number, number, number], alpha: number, onTop: boolean }} Row */
-/** @typedef {{ id: string, text: string, how: "plain" | "filled" | "mixed", rows: Row[] }} Found */
+/** @typedef {{ id: string, text: string, how: "plain" | "filled" | "mixed" | "frame" | "hint" | "styled", rows: Row[] }} Found */
 
 /** Runs before the page's own code: lets us hold the page still while the pictures are taken. */
 export function before() {
@@ -138,7 +138,7 @@ export function words() {
     if (!w.ids.has(b)) w.ids.set(b, ++w.lastId);
     const text = name(b, texts);
     if (!/[\p{L}\p{N}]/u.test(text)) continue;
-    /** @type {Record<Found["how"], Row[]>} */
+    /** @type {Record<"plain" | "filled" | "mixed", Row[]>} */
     const kinds = { plain: [], filled: [], mixed: [] };
     for (const n of texts) {
       if (!/[\p{L}\p{N}]/u.test(n.data)) continue;
@@ -173,6 +173,23 @@ export function words() {
       }
     }
     for (const how of /** @type {const} */ (["plain", "filled", "mixed"])) if (kinds[how].length) found.push({ id: `${w.ids.get(b)} ${how} ${text}`, text, how, rows: kinds[how] });
+  }
+  // Words this cannot read. Say so, or the page looks better than anyone knows.
+  const skipped = (/** @type {Element} */ e, /** @type {"frame" | "hint" | "styled"} */ how, /** @type {string} */ text, wide = 3, high = 5) => {
+    const q = e.getBoundingClientRect();
+    if (!/[\p{L}\p{N}]/u.test(text) || q.width < wide || q.height < high || q.right <= 0 || q.bottom <= 0 || q.left >= W || q.top >= H) return;
+    if (!e.checkVisibility({ visibilityProperty: true, opacityProperty: true })) return;
+    if (!w.ids.has(e)) w.ids.set(e, ++w.lastId);
+    found.push({ id: `${w.ids.get(e)} ${how} ${text}`, text, how, rows: [{ x: q.left, y: q.top, right: q.right, bottom: q.bottom, size: 16, bold: false, colour: [0, 0, 0], alpha: 1, onTop: true }] });
+  };
+  for (const root of roots()) for (const e of root.querySelectorAll("*")) {
+    if (e instanceof HTMLIFrameElement) skipped(e, "frame", e.title || e.name || (URL.canParse(e.src) && new URL(e.src).host) || "a frame", 100, 50);
+    else if ((e instanceof HTMLInputElement || e instanceof HTMLTextAreaElement) && e.placeholder && !e.value) skipped(e, "hint", e.placeholder.replace(/\s+/g, " ").trim());
+    else for (const part of ["::before", "::after"]) {
+      const css = getComputedStyle(e, part);
+      if (css.content === "none" || css.content === "normal" || css.display === "none" || css.visibility !== "visible" || +css.opacity < 0.05) continue;
+      skipped(e, "styled", [...css.content.matchAll(/"((?:[^"\\]|\\.)*)"/g)].map((m) => m[1]).join("").trim());
+    }
   }
   // A page without a phone layout is shown shrunk: give places as they are on the glass.
   const v = window.visualViewport, zoom = v?.scale ?? 1;

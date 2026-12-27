@@ -1,4 +1,4 @@
-/** @typedef {"moving" | "fading" | "filled" | "mixed" | "other-colour" | "unsteady"} Why */
+/** @typedef {"moving" | "fading" | "filled" | "mixed" | "other-colour" | "unsteady" | "frame" | "hint" | "styled"} Why */
 /** One text at one stop. @typedef {{ id: string, text: string, alpha: number, state: "ok" | "covered" | Why, hard: boolean, ratio: number, need: number }} Sight */
 /** @typedef {{ text: string, verdict: "hard" | "fine" | "unmeasured", why?: Why, stops: number[], hardAt: number[], ratio: number, need: number }} Verdict */
 
