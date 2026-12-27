@@ -4,7 +4,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { lost, verdicts } from "../judge/verdict.js";
 import { openChrome } from "../read/chrome.js";
-import { readPage, SIZES } from "../read/read.js";
+import { readPage, readStill, SIZES } from "../read/read.js";
 
 const folder = new URL("../pages/", import.meta.url), { about, ...answers } = JSON.parse(readFileSync(new URL("answers.json", folder), "utf8"));
 const names = readdirSync(folder).filter((f) => f.endsWith(".html")).map((f) => f.slice(0, -5));
@@ -38,9 +38,9 @@ async function check({ name, size }) {
   if (want.ratio && !errors.length) { const r = got.find((g) => g.verdict === "hard")?.ratio ?? 0; if (Math.abs(r - want.ratio) > 0.05) errors.push(`contrast ${r.toFixed(2)}, should be ${want.ratio}`); }
   if (want.sometimes) for (const g of got) if (g.hardAt.length === g.stops.length) errors.push(`hard all the time, should be only at some stops`);
   if (want.lost) {
-    const quiet = await chrome.tab(), calm = await readPage(quiet, url, size, { still: true });
+    const quiet = await chrome.tab(), calm = await readStill(quiet, url, size);
     await quiet.close();
-    const gone = lost(got, verdicts(calm.sights).map((v) => v.text));
+    const gone = lost(got, calm);
     if (JSON.stringify(gone) !== JSON.stringify(want.lost)) errors.push(`lost with less motion: ${JSON.stringify(gone)}, should be ${JSON.stringify(want.lost)}`);
   }
   if (errors.length) { wrong++; console.log(`✗ ${name} (${size.name})\n    ${errors.join("\n    ")}`); }

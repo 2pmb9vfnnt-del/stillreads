@@ -16,40 +16,17 @@ export const SIZES = {
 };
 const MOST_STOPS = 60;
 
+/** @typedef {{ stops?: number, wait?: number, onStop?: (done: number, all: number) => void }} Options */
+
 /**
  * Scrolls through one page at one size and judges every line of text at every stop.
  * It only opens and scrolls: no clicks, no typing.
  * @param {import("./chrome.js").Tab} tab @param {string} url @param {Size} size
- * @param {{ still?: boolean, stops?: number, wait?: number, onStop?: (done: number, all: number) => void }} [options]
+ * @param {Options} [options]
  * @returns {Promise<Reading>}
  */
-export async function readPage(tab, url, size, { still = false, stops: asked, wait = 0, onStop } = {}) {
-  /** @param {string} expression */
-  const evaluate = async (expression) => {
-    const r = await tab.send("Runtime.evaluate", { expression, returnByValue: true, awaitPromise: true });
-    if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description ?? r.exceptionDetails.text);
-    return r.result.value;
-  };
-  const help = inpage.helpers.map(String).join("\n");
-  /** @template {(...a: any[]) => any} F @param {F} does @param {Parameters<F>} args @returns {Promise<Awaited<ReturnType<F>>>} */
-  const run = (does, ...args) => evaluate(`(() => { ${help}\nreturn (${does})(${args.map((a) => JSON.stringify(a)).join(",")}) })()`);
-
-  tab.on("Page.javascriptDialogOpening", () => { tab.send("Page.handleJavaScriptDialog", { accept: false }).catch(() => {}); });
-  await tab.send("Page.enable");
-  await tab.send("Animation.enable");
-  await tab.send("Emulation.setDeviceMetricsOverride", { width: size.width, height: size.height, deviceScaleFactor: 1, mobile: size.phone });
-  if (size.phone) await tab.send("Emulation.setTouchEmulationEnabled", { enabled: true });
-  await tab.send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: still ? "reduce" : "no-preference" }] });
-  await tab.send("Page.addScriptToEvaluateOnNewDocument", { source: `(${inpage.before})()` });
-  const { errorText } = await tab.send("Page.navigate", { url });
-  if (errorText) throw new Problem(`Could not open ${url} (${errorText}).`);
-  const { status, complete } = await run(inpage.loaded);
-  if (status >= 400) throw new Problem(`${url} answered with error ${status}, so there is no page to check.`);
-  if (!complete) throw new Problem(`${url} was still loading after 30 seconds.`);
-  if (wait) await new Promise((ok) => setTimeout(ok, wait * 1000));
-
-  const far = await run(inpage.screens);
-  const count = far < 0.01 ? 1 : asked ?? Math.min(MOST_STOPS, Math.max(5, Math.ceil(far * 2) + 1));
+export async function readPage(tab, url, size, options = {}) {
+  const { evaluate, run, far, count } = await open(tab, url, size, false, options), { onStop } = options;
   /** @type {Sight[][]} */
   const sights = [];
   /** @type {Stop[]} */
@@ -85,6 +62,55 @@ export async function readPage(tab, url, size, { still = false, stops: asked, wa
     onStop?.(i + 1, count);
   }
   return { size, sights, stops, screens: far };
+}
+
+/**
+ * Which texts show up for people who ask for less motion. Takes no pictures, so it can stop
+ * three times as often: a text shown only briefly must not be called missing.
+ * @param {import("./chrome.js").Tab} tab @param {string} url @param {Size} size @param {Options} [options]
+ * @returns {Promise<string[]>}
+ */
+export async function readStill(tab, url, size, options = {}) {
+  const { run, count } = await open(tab, url, size, true, options), many = count === 1 ? 1 : (count - 1) * 3 + 1;
+  const seen = new Set();
+  for (let i = 0; i < many; i++) {
+    await run(inpage.scrollTo, many === 1 ? 0 : i / (many - 1));
+    await run(inpage.frames, 10, i ? 200 : 1200, 2000);
+    for (const f of await run(inpage.words)) if (f.how !== "plain" || f.rows.some((r) => r.alpha >= 0.5)) seen.add(f.text);
+    options.onStop?.(i + 1, many);
+  }
+  return [...seen];
+}
+
+/** Opens the page and works out where to stop. @param {import("./chrome.js").Tab} tab @param {string} url @param {Size} size @param {boolean} still @param {Options} options */
+async function open(tab, url, size, still, { stops: asked, wait = 0 }) {
+  /** @param {string} expression */
+  const evaluate = async (expression) => {
+    const r = await tab.send("Runtime.evaluate", { expression, returnByValue: true, awaitPromise: true });
+    if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description ?? r.exceptionDetails.text);
+    return r.result.value;
+  };
+  const help = inpage.helpers.map(String).join("\n");
+  /** @template {(...a: any[]) => any} F @param {F} does @param {Parameters<F>} args @returns {Promise<Awaited<ReturnType<F>>>} */
+  const run = (does, ...args) => evaluate(`(() => { ${help}\nreturn (${does})(${args.map((a) => JSON.stringify(a)).join(",")}) })()`);
+
+  tab.on("Page.javascriptDialogOpening", () => { tab.send("Page.handleJavaScriptDialog", { accept: false }).catch(() => {}); });
+  await tab.send("Page.enable");
+  await tab.send("Animation.enable");
+  await tab.send("Emulation.setDeviceMetricsOverride", { width: size.width, height: size.height, deviceScaleFactor: 1, mobile: size.phone });
+  if (size.phone) await tab.send("Emulation.setTouchEmulationEnabled", { enabled: true });
+  await tab.send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: still ? "reduce" : "no-preference" }] });
+  await tab.send("Page.addScriptToEvaluateOnNewDocument", { source: `(${inpage.before})()` });
+  const { errorText } = await tab.send("Page.navigate", { url });
+  if (errorText) throw new Problem(`Could not open ${url} (${errorText}).`);
+  const { status, complete } = await run(inpage.loaded);
+  if (status >= 400) throw new Problem(`${url} answered with error ${status}, so there is no page to check.`);
+  if (!complete) throw new Problem(`${url} was still loading after 30 seconds.`);
+  if (wait) await new Promise((ok) => setTimeout(ok, wait * 1000));
+
+  const far = await run(inpage.screens);
+  const count = far < 0.01 ? 1 : asked ?? Math.min(MOST_STOPS, Math.max(5, Math.ceil(far * 2) + 1));
+  return { evaluate, run, far, count };
 }
 
 /** Waits until the words stop moving, for up to 3 seconds, and says where they were. @param {(does: any, ...args: any[]) => Promise<any>} run @returns {Promise<Map<string, Found>>} */
