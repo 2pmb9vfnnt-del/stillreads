@@ -40,7 +40,7 @@ At each stop it holds the page still and takes the same picture three times: as 
 - A shadow or dark edge around the letters counts in their favour.
 - One thin thing behind one letter is let go. Trouble across about two letters in a row is not.
 - Words on their way in or out are judged only where they rest.
-- What it cannot judge is listed under **Not measured**. It is never counted as fine.
+- Text it finds but cannot judge is listed under **Not measured**. It is never counted as fine.
 
 It checks a computer size and a phone size, and goes through once more as someone who has asked for less motion.
 
@@ -50,7 +50,7 @@ The usual accessibility checkers are still worth running. They cover far more, b
 
 - **It does not prove a page is accessible.** It checks one thing.
 - Contrast is not all of readability. Thin or tiny letters can pass and still be hard work.
-- It cannot see words drawn inside a canvas or picture, or inside a frame from another page.
+- **Some words it does not see at all, and does not say so:** those drawn inside a canvas or picture, in a frame, in form fields, or added by a style sheet. Look at these yourself.
 - It only scrolls. Whatever opens on a click is not checked, and a cookie notice stays where it is.
 - A scene that moves by itself differs from run to run, so small numbers of stops can too.
 - It stops about twice a screen, so something shorter than that can be missed. `--stops 120` looks closer.
