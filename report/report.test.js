@@ -30,4 +30,8 @@ test("only the stops where it is hard are marked", () => {
   assert.equal(page("u", [side([v({})])], []).match(/<rect /g)?.length, 1);
   assert.match(page("u", [side([v({ verdict: "fine", hardAt: [] })])], []), /Nothing is hard to read/);
 });
+test("a report on a local file does not give away the folders it was in", () => {
+  const html = page("file:///C:/Users/someone/my%20page.html", [side([])], []);
+  assert.ok(!html.includes("someone") && html.includes("my page.html"));
+});
 test("lost words", () => { assert.match(lostText(["Hello"]), /never appear\n {4}"Hello"/); });

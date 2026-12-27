@@ -8,6 +8,8 @@ const safe = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`
 
 /** One file, nothing fetched from anywhere. @param {string} url @param {Side[]} sides @param {string[]} gone */
 export function page(url, sides, gone) {
+  // A path on your computer often has your name in it, and reports get shared.
+  if (url.startsWith("file:")) url = decodeURIComponent(new URL(url).pathname.split("/").pop() ?? "");
   return `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
@@ -71,7 +73,7 @@ ol .bad::before{width:min(20px,150%);background:var(--bad);border-color:var(--ba
 ol [aria-current]::after{content:"";position:absolute;left:50%;top:-4px;translate:-50% 0;border:7px solid transparent;border-top:9px solid var(--ink)}
 .look{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(260px,1fr);gap:40px;align-items:start}
 figure{margin:0;position:sticky;top:16px}
-[data-name=phone] figure{justify-self:center;max-width:min(390px,100%)}
+[data-name=phone] figure{justify-self:center;max-width:min(390px,100%,max(240px,calc((100vh - 60px)*390/844)))}
 .stop{position:relative}img{display:block;width:100%;height:auto}svg{position:absolute;inset:0;width:100%;height:100%}
 rect{fill:none;stroke:var(--bad);stroke-width:3;paint-order:stroke;outline:2px solid #fff}
 rect.on{stroke-width:5}
