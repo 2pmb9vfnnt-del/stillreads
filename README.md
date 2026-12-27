@@ -81,6 +81,8 @@ It starts Chrome with an empty profile, opens your page and scrolls. It does not
 
 [`pages/`](pages) holds small pages with known answers: a bright window behind half a line, a film, a 3D scene, words that fade, words that never stop. [The answers](pages/answers.json) were written before the code, and every one must match, at both sizes.
 
+Those pages show that it measures what it claims to. I have not yet checked how often its "hard" is what a person would call hard. That comes next, and the result goes here whatever it is.
+
 **If it is wrong about your page, that is the best thing you can send me.** No code needed: [tell me what it said and what you see](https://github.com/ParthSalian510/stillreads/issues/new/choose). Each one becomes a new test page. [How to help](CONTRIBUTING.md).
 
 I built this with Claude. The idea, the decisions and the mistakes are mine to answer for.
