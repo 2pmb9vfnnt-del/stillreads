@@ -1,0 +1,17 @@
+{
+  "name": "stillreads",
+  "version": "0.1.0",
+  "description": "Scrolls through your page and shows where the words are hard to read against the picture behind them.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "bin": { "stillreads": "stillreads.js" },
+  "files": ["stillreads.js", "read", "judge", "report"],
+  "repository": "github:ParthSalian510/stillreads",
+  "scripts": {
+    "types": "tsc",
+    "test": "node --test \"judge/*.test.js\" \"report/*.test.js\"",
+    "pages": "node tools/pages.js"
+  },
+  "devDependencies": { "@types/node": "24.19.5", "typescript": "5.9.3" }
+}
