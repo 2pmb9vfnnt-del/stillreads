@@ -14,7 +14,7 @@ You need [Node](https://nodejs.org) 22 or newer, and Chrome or Edge. It installs
 
 ## What it found on my own site
 
-I made [a portfolio](https://parth-salian.parthsalian.workers.dev/) where you scroll through a 3D street. I had looked at it many times. Stillreads found 10 texts that were hard to read somewhere along the way, and one sentence that people who ask for less motion never got to see at all. Four small changes fixed them.
+I made [a portfolio](https://parth-salian.parthsalian.workers.dev/) where you scroll through a 3D street. I had looked at it many times. Stillreads found 10 texts that fell below the contrast rule somewhere along the way, and one sentence that people who ask for less motion never got to see at all. Four small changes fixed them.
 
 ```
 Computer, 1280 wide: 36 texts measured at 33 stops
@@ -81,7 +81,11 @@ It starts Chrome with an empty profile, opens your page and scrolls. It does not
 
 [`pages/`](pages) holds small pages with known answers: a bright window behind half a line, a film, a 3D scene, words that fade, words that never stop. [The answers](pages/answers.json) were written before the code, and every one must match, at both sizes.
 
-Those pages show that it measures what it claims to. I have not yet checked how often its "hard" is what a person would call hard. That comes next, and the result goes here whatever it is.
+Those pages show that it measures what it claims to. They do not show that a person would agree.
+
+So I marked 20 cut-outs from my own site as easy or hard, without seeing the tool's answers. It had called 9 of them hard. **I called all 20 easy**, so we agreed on 11. That is one reader, who wrote the words and knows them by heart. Three of the nine were close to the limit. In others, part of the text crosses something pale.
+
+Read "hard to read" as "below the W3C's number". That number is there for people who see less contrast than I do, too. It does not mean that everyone will struggle.
 
 **If it is wrong about your page, that is the best thing you can send me.** No code needed: [tell me what it said and what you see](https://github.com/ParthSalian510/stillreads/issues/new/choose). Each one becomes a new test page. [How to help](CONTRIBUTING.md).
 
